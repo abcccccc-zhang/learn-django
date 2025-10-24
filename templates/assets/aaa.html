@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>详情页面</title>
+    <style>
+        /* 样式直接嵌入到 <style> 标签中 */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+            max-width: 80%;
+            max-height: 80%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            overflow-y: auto; /* 启用垂直滚动条 */
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <button id="showDetailsBtn">显示详情</button>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeBtn">&times;</span>
+            <div id="modalContentPlaceholder">
+                <!-- 这里将显示后端返回的数据 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+      function showDetails() {
+    // 发起 Ajax 请求获取数据
+    $.ajax({
+        url: "{% url 'assets:hardware_detail' %}", // 后端处理数据的URL
+        method: "GET", // 使用GET请求
+        dataType: "json", // 指定预期的数据类型为JSON
+        success: function (data) {
+            // 数据已经是JSON对象，不需要再解析
+            var modalContentPlaceholder = document.getElementById("modalContentPlaceholder");
+            var html = "<h2>详情</h2>";
+
+            for (var key in data.data) {
+                if (data.data.hasOwnProperty(key)) {
+                    html += "<p>" + key + ": " + data.data[key] + "</p>";
+                }
+            }
+
+            modalContentPlaceholder.innerHTML = html;
+            // 显示遮罩层
+            $('#modal').css('display', 'block');
+        },
+        error: function () {
+            // 处理错误情况
+            alert("无法获取数据。");
+        }
+    });
+}
+
+
+
+        // JavaScript 直接嵌入到 <script> 标签中
+        const showDetailsBtn = document.getElementById('showDetailsBtn');
+        const modal = document.getElementById('modal');
+        const closeBtn = document.getElementById('closeBtn');
+
+        showDetailsBtn.addEventListener('click', showDetails);
+
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+version: '3'
+services:
+ django:
+  build: .
+  depends_on:
+   - mysql
+ mysql:
+  images: mysql
+  volumes:
+   - "/var/mysql:/var/lib/mysql"
+  environment:
+   MYSQL_ROOT_PASSWORD: 123456
+  expose:
+   - "3306"

@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block mbx %}
+
+    <div class="row wrapper border-bottom white-bg page-heading">
+        <div class="col-sm-4">
+            <h2>创建用户</h2>
+            <ol class="breadcrumb">
+                <li>
+{#                    <a href="{% url 'index' %}">首页</a>#}
+                </li>
+                <li>
+                    <a href="">用户管理</a>
+                </li>
+                <li>
+                    <a href="">创建用户</a>
+                </li>
+            </ol>
+        </div>
+    </div>
+{% endblock %}
+
+
+{% block body %}
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script>
+    <!-- 引入 Bootstrap 样式表 -->
+
+$(document).ready(function() {
+  // Add click event handler to the "添加" button
+  $('#submit-button').click(function() {
+    // Serialize the form data
+      var waitingMessage = document.getElementById('waiting-message');
+     $('#cancel-button, #submit-button').prop('disabled', true);
+     waitingMessage.innerText = "操作正在进行中，请稍候...";
+    var formData = $('#submit_form').serialize();
+    console.log(formData)
+    // Send the form data as an Ajax POST request
+    $.ajax({
+      url: '{% url 'users:add_service_account' %}',  // Replace with the URL of your backend endpoint
+      type: 'POST',
+      data: formData,
+      dataType: 'json',
+      success: function(response) {
+        // Handle the response from the server here
+        // For example, you can display a success message
+        if (response.success) {
+        alert(response.message);
+                   window.location.href = '{% url 'users:user_list' %}';
+        }
+        waitingMessage.innerText = "";
+          $('#cancel-button, #submit-button').prop('disabled', false);
+        alert(response.message);
+      },
+      error: function(xhr, status, error) {
+        // Handle errors here, if any
+          waitingMessage.innerText = "";
+          $('#cancel-button, #submit-button').prop('disabled', false);
+        alert('添加失败：' + error);
+      }
+    });
+  });
+});
+</script>
+    <div class="ibox-content">
+{#    <button onclick="checks()">点这里</button>#}
+{##}
+{#<!-- 编写用于触发 Ajax 请求的按钮 -->#}
+{#<button id="ajax-button">发送 Ajax 请求</button>#}
+{##}
+{#<!-- 用于显示 Ajax 响应结果的区域 -->#}
+{#<div id="ajax-response"></div>#}
+
+<style>
+    .checkbox-label {
+        font-size: 50px; /* Adjust the font size as needed */
+    }
+    .username {
+        font-size: 20px; /* Adjust the font size as needed */
+    }
+</style>
+
+        <form id="submit_form" class="form-horizontal">
+            {% csrf_token %}
+
+        <div class="form-group"><label class="col-sm-2 control-label username">用户名</label>
+             <div class="col-sm-10">
+            {% for user in userdata %}
+        <label class="checkbox-label">
+            <input type="checkbox" name="selected_users" value="{{ user.id }}" data-username="{{ user.id }}">
+            <span class="username">{{ user.username }}</span>
+        </label>
+        {% endfor %}
+             </div>
+         </div>
+
+            <div class="hr-line-dashed"></div>
+            <div class="form-group"><label class="col-sm-2 control-label">用户uid（建议所以服务器统一一个）</label>
+                <div class="col-sm-6"><input type="text" id="uid" class="form-control" name="uid"></div>
+            </div>
+
+
+ <style>
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+            padding: 12px;
+            z-index: 1;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+    </style>
+
+{#        <input type="hidden" name="selected_assets" id="selectedAssets">#}
+
+    <div class="dropdown">
+        <button onclick="toggleDropdown()" class="dropbtn" type="button">选择服务器</button>
+        <div id="myDropdown" class="dropdown-content">
+            <label><input type="checkbox"  id="selectAll" onclick="selectAllAssets()" value="all"> 全选</label><br>
+            {% for asset in assets %}
+                <label><input type="checkbox" name="selected_assets"  value="{{ asset.id }}"> {{ asset.name }}</label>
+            {% endfor %}
+        </div>
+    </div>
+
+
+
+
+            <div class="hr-line-dashed"></div>
+
+            <div class="form-group"><label class="col-sm-2 control-label">选择</label>
+            </div>
+        <div class="container">
+  <div class="row">
+    <div class="col">
+      <div class="form-check">
+          <label class="form-check-label" >
+        <input class="form-check-input" name="account_type" type="checkbox" value="All" >
+          ALL
+        </label>
+      </div>
+    </div>
+      <div class="col">
+      <div class="form-check">
+          <label class="form-check-label" >
+        <input class="form-check-input" name="account_type" type="checkbox" value="vnc" >
+          VNC
+        </label>
+      </div>
+    </div>
+      <div class="col">
+      <div class="form-check">
+          <label class="form-check-label" >
+        <input class="form-check-input" name="account_type" type="checkbox" value="samba" >
+          SAMBA
+        </label>
+      </div>
+    </div>
+    <div class="col">
+      <div class="form-check">
+          <label class="form-check-label">
+        <input class="form-check-input" name="account_type" type="checkbox" value="git" >
+          git账号
+        </label>
+      </div>
+    </div>
+    <div class="col">
+      <div class="form-check">
+          <label class="form-check-label">
+        <input class="form-check-input" name="account_type" type="checkbox" value="sysuser">
+          系统用户
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+            <div class="hr-line-dashed"></div>
+            <div class="form-group">
+                <div class="col-sm-4 col-sm-offset-2">
+                    <a id="cancel-button" class="btn btn-white" type="submit" href="javascript:history.back(-1)">取消</a>
+{#                    <button id="submit-button"> 向页面发送 HTTP POST 请求，并获得返回的结果</button>#}
+                    <button class="btn btn-primary" id="submit-button" type="button">添加</button>
+                </div>
+            </div>
+        <div id="waiting-message"></div>
+        </form>
+    </div>
+
+     <script>
+      function selectAllAssets() {
+        var selectAllCheckbox = document.getElementById("selectAll");
+        var assetCheckboxes = document.getElementsByName("selected_assets");
+
+        for (var i = 0; i < assetCheckboxes.length; i++) {
+            assetCheckboxes[i].checked = selectAllCheckbox.checked;
+        }
+    }
+ function toggleDropdown() {
+        document.getElementById("myDropdown").classList.toggle("show");
+    }
+
+    </script>
+{% endblock %}
+{##}
+{#{% block load_js %}#}
+{#{% endblock %}#}
+

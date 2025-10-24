@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block load_css %}
+    <link href="/static/css/plugins/sweetalert/sweetalert.css" rel="stylesheet">
+{% endblock %}
+
+{% block body %}
+    <h1>更新用户：{{ user_obj.username }}</h1>
+    <div class="ibox-content">
+        <form id="submit_form" class="form-horizontal">
+            {% csrf_token %}
+            <div class="form-group"><label class="col-sm-2 control-label">用户名</label>
+                <div class="col-sm-6"><input type="text" class="form-control" name="username" value="{{ user_obj.username }}"></div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="form-group"><label class="col-sm-2 control-label">中文名</label>
+                <div class="col-sm-6"><input type="text" class="form-control" name="name_cn" value="{{ user_obj.nickname }}"></div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="form-group"><label class="col-sm-2 control-label">密码</label>
+                <div class="col-sm-6"><input type="password" class="form-control" name="password"></div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="form-group"><label class="col-sm-2 control-label">邮箱</label>
+                <div class="col-sm-6"><input type="email" class="form-control" name="email" value="{{ user_obj.email }}"></div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="form-group"><label class="col-sm-2 control-label">微信</label>
+                <div class="col-sm-6"><input type="text" class="form-control" name="wechat" value="{{ user_obj.profile.wechat }}"></div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="form-group"><label class="col-sm-2 control-label">电话</label>
+                <div class="col-sm-6"><input type="text" class="form-control" name="phone" value="{{ user_obj.phone }}"></div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="form-group">
+                <div class="col-sm-4 col-sm-offset-2">
+                    <input type="hidden" value="{{ user_obj.id }}" name="uid">
+                    <a class="btn btn-white" type="submit" href="javascript:history.back(-1)">取消</a>
+                    <button id="update_button" class="btn btn-primary" type="button">保存更改</button>
+                </div>
+            </div>
+        </form>
+    </div>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script>
+$(document).ready(function() {
+    $('#update_button').click(function() {
+        var form_data = $('#submit_form').serialize();
+        $.ajax({
+            type: 'POST',
+            url: '{% url "users:user_update" user_obj.id %}',
+            data: form_data,
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    // 更新成功，可以执行相应的操作
+                    alert('更新成功');
+                    window.location.href = '{% url 'users:user_list' %}';
+                } else {
+                    // 更新失败，显示错误信息
+                    alert('更新失败：' + response.errors);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error(xhr.responseText);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+
+
+{#    <script src="/static/js/plugins/validate/jquery.validate.js"></script>#}
+{#    <script src="/static/js/plugins/validate/messages_zh.js"></script>#}
+{#    <script src="/static/js/plugins/sweetalert/sweetalert.min.js"></script>#}
+{#    <script src="/static/js/plugins/sweetalert/sweetalert.min.js"></script>#}

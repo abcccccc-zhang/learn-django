@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block mbx %}
+    <div class="row wrapper border-bottom white-bg page-heading">
+        <div class="col-sm-4">
+            <h2>网络链接</h2>
+            <ol class="breadcrumb">
+                <li>
+{#                     <a hreaf="{% url 'index' %}">首页</a>#}
+                </li>
+            </ol>
+        </div>
+    </div>
+{% endblock %}
+{% block body %}
+    <div class="col-lg-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-title">
+                <h5>网络链接显示 </h5>
+            </div>
+             <p>Total Entries: <span id="total-entries"></span></p>
+            <button id="refresh-btn" onclick="fetchAndUpdateData()">实时刷新</button>
+            <button id="toggle-refresh-btn" onclick="toggleAutoRefresh()">开启自动更新</button>
+            <table class="table table-striped">
+             <ul id="connections-list">
+
+                </ul>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+
+     var autoRefreshInterval;
+        function updateConnections(data) {
+            const connectionsList = document.getElementById("connections-list");
+            const totalEntriesSpan = document.getElementById("total-entries");  // 获取显示总条目数的<span>元素
+            connectionsList.innerHTML = ""; // 清空原有列表
+            console.log(data)
+            data.data.forEach((connection, index) => {
+                const listItem = document.createElement("li");
+                listItem.innerText = `${index + 1}. Protocol: ${connection.protocol}, Local Address: ${connection.local_address}, Remote Address: ${connection.remote_address}, Status: ${connection.State}`;
+                connectionsList.appendChild(listItem);
+            });
+            totalEntriesSpan.innerText = data.data.length;
+        }
+
+        function fetchAndUpdateData() {
+            $.ajax({
+                url: '/get_network_connections/',
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    updateConnections(data);
+                },
+                error: function (error) {
+                    console.error('Error:', error);
+                }
+            });
+        }
+
+        function startAutoRefresh() {
+            clearInterval(autoRefreshInterval);
+            autoRefreshInterval = setInterval(fetchAndUpdateData, 3000);
+
+        }
+
+        function stopAutoRefresh() {
+           clearInterval(autoRefreshInterval);
+        }
+ function toggleAutoRefresh() {
+            if (autoRefreshInterval) {
+                stopAutoRefresh(); // 已经在自动更新，停止自动更新
+                document.getElementById("toggle-refresh-btn").innerText = "点击自动更新";
+            } else {
+                startAutoRefresh(); // 开始自动更新
+                document.getElementById("toggle-refresh-btn").innerText = "停止自动更新";
+            }
+        }
+
+        // 初始化加载第一页数据
+        fetchAndUpdateData();
+
+        {#// 启动自动刷新#}
+        {#startAutoRefresh();#}
+    </script>
+{% endblock %}

@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block mbx %}
+    <div class="row wrapper border-bottom white-bg page-heading">
+        <div class="col-sm-4">
+            <h2>用户展示</h2>
+            <ol class="breadcrumb">
+                <li>
+{#                    <a hreaf="{% url 'index' %}">首页</a>#}
+                </li>
+
+            </ol>
+        </div>
+       <form id="search-form" class="form-inline" method="get">
+  <div class="input-group">
+       <select name="field" >
+      <option value="username">用户名</option>
+      <option value="email">邮箱</option>
+      <option value="phone">电话</option>
+      <option value="user_degreed">用户级别</option>
+    </select>
+    <input id="search-input" type="text" name="q" value="{{ query }}" class="form-control" placeholder="搜索">
+    <div class="input-group-append">
+      <button type="submit" class="btn btn-primary">搜索</button>
+    </div>
+  </div>
+</form>
+    </div>
+{% endblock %}
+
+{% block body %}
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <div class="col-lg-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-title">
+
+                <h5>用户展示 </h5>
+ <button type="button" onclick='location.href=("{% url 'users:user_add' %}")' class="btn btn-default">添加用户</button>
+<button type="button" class="btn btn-default" id="add-service-account-btn">添加服务账号</button>
+            </div>
+        <form id="userForm" method="POST" action="{% url 'users:add_service' %}">
+        <button type="submit" class="btn btn-primary btn-sm confirm-btn" style="display: none;">确认</button>
+            <button type="button" class="btn btn-secondary btn-sm cancel-btn" style="display: none;">取消</button>
+
+                <table class="table table-striped">
+                    <thead>
+
+                    <tr>
+                        <th class="text-center chooise" style="display: none";>选择</th>
+                        <th class="text-center">用户名</th>
+                        <th class="text-center">用户级别</th>
+                        <th class="text-center">邮箱</th>
+                        <th class="text-center">微信</th>
+                        <th class="text-center">中文名</th>
+                        <th class="text-center">电话</th>
+                        <th class="text-center">激活状态</th>
+                        <th class="text-center">操作</th>
+
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for user in page_obj  %}
+                    <tr id="user-row-{{ user.id }}">
+                    <td class="text-center check-box" style="display: none;">
+                            <input type="checkbox" name="selected_users" value="{{ user.id }}" data-username="{{ user.id }}">
+                        </td>
+                    <td class="text-center">{{ user.username }}</td>
+{#                         {% if user.user_degreed != 0 %}#}
+{#                             <td class="text-center">普通用户</td>#}
+{#                         {% elif user.user_degreed == 0 %}#}
+{#                             <td class="text-center">管理员</td>#}
+{#                         {% endif %}#}
+{#                    <td class="text-center">#}
+{#                            <input type="checkbox" name="selected_users" value="{{ user.username }}" class="hidden-checkbox">#}
+{#                        </td>#}
+                        <td class="text-center">{{ user.user_degreed }}</td>
+                        <td class="text-center">{{ user.email }}</td>
+                        <td class="text-center">微信</td>
+                        <td class="text-center">{{ user.nickname }}</td>
+                        <td class="text-center">{{ user.phone }}</td>
+                        <td class="text-center">
+                            {% if user.status == 1 %}
+                            <i class="fa fa-circle text-navy"></i>
+                            {% else %}
+                            <i class="fa fa-circle text-danger"></i>
+                            {% endif %}
+
+                        </td>
+{#                        <td class="text-center"><i class="fa fa-circle text-danger"></i></td>#}
+                        <td class="text-center">
+                            <button type="button"  onclick='location.href=("{% url 'users:user_update' user.id %}")' class="btn btn-primary btn-sm">更新</button>
+                            <button type="button" class="btn btn-danger btn-sm">删除</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+        </form>
+                <style>
+  .pagination .active > span {
+    background-color: #337ab7;
+    color: #fff;
+    border-color: #337ab7;
+  }
+</style>
+                <nav aria-label="Page navigation">
+                  <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                      <li>
+                        <a href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                          <span aria-hidden="true">&laquo;</span>
+                        </a>
+                      </li>
+                    {% else %}
+                      <li class="disabled">
+                        <span aria-hidden="true">&laquo;</span>
+                      </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                      {% if num == page_obj.number %}
+                        <li class="active">
+                          <span >{{ num }}</span>
+                        </li>
+                      {% else %}
+                        <li>
+                          <a href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                      {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                      <li class="active">
+                        <a href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                          <span aria-hidden="true">&raquo;</span>
+                        </a>
+                      </li>
+                    {% else %}
+                      <li class="disabled">
+                        <span aria-hidden="true">&raquo;</span>
+                      </li>
+                    {% endif %}
+                  </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <script>
+      $(document).ready(function () {
+            $('#add-service-account-btn').click(function () {
+                // Show the checkboxes and buttons in all rows
+                $('td.text-center').css('display', 'table-cell');
+                $('.cancel-btn').css('display', 'table-cell');
+                 $('.confirm-btn, .cancel-btn, .chooise').show();
+            });
+            // JavaScript code to handle the "取消" button click event
+            $('.cancel-btn').click(function () {
+                // Hide the checkboxes in the current row
+                 $('.chooise').css('display', 'none');
+                // Hide the confirmation and cancel buttons
+                $('.confirm-btn, .cancel-btn,.chooise,.check-box').hide();
+            });
+             $('#confirm-btn').click(function () {
+                // Get the selected usernames from the checkboxes
+                var selectedUsernames = [];
+                var i = 0
+                $('input[name="selected_users"]:checked').each(function () {
+                    var userid = $(this).attr('data-username'); // Get the username from the data-username attribute
+                    selectedUsernames.push(userid);
+                    selectedUsernames[i] = userid;
+                    i++
+                });
+
+                // Log the selected usernames to check if the data is correct
+                console.log('Selected usernames:', selectedUsernames);
+
+                // Send the selected usernames to the backend using Ajax
+                $.ajax({
+                    type: 'POST',
+                    url: '{% url 'users:add_service' %}',  // Replace with the actual backend URL to handle the request
+                    data: { userid: selectedUsernames },
+                    success: function (response) {
+                        // Log the response to check if the request is successful
+                        console.log('Ajax response:', response);
+
+                        // Redirect to the abc page on successful response
+                        window.location.href = '{% url 'users:user_add' %}';  // Replace with the actual URL of the abc page
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        // Handle the error if the request fails
+                        console.error(errorThrown);
+                    }
+                });
+            } );
+      $('#confirm-btn').click(function () {
+            // Get the selected usernames from the checkboxes
+            var selectedUsernames = [];
+            var i = 0;
+
+            $('input[name="selected_users"]:checked').each(function () {
+                var userid = $(this).attr('data-username'); // Get the username from the data-username attribute
+                selectedUsernames[i] = userid;
+                i++;
+            });
+
+            // Log the selected usernames to check if the data is correct
+            console.log('Selected usernames:', selectedUsernames);
+
+            // Set the selectedUsernames as a hidden input value in the form
+            $('#userForm').append('<input type="hidden" name="userid" value="' + selectedUsernames.join(',') + '">');
+
+            // Submit the form
+            $('#userForm').submit();
+        });
+        });
+    </script>
+{% endblock %}
+
+{#<script>#}
+    {#  $(document).ready(function () {#}
+    {#        $('#add-service-account-btn').click(function () {#}
+    {#            // Show the checkboxes and buttons in all rows#}
+    {#            $('td.text-center').css('display', 'table-cell');#}
+                {#$('.cancel-btn').css('display', 'table-cell');#}
+    {#             $('.confirm-btn, .cancel-btn, .chooise').show();#}
+    {#        });#}
+    {#        // JavaScript code to handle the "取消" button click event#}
+    {#        $('.cancel-btn').click(function () {#}
+    {#            // Hide the checkboxes in the current row#}
+                 {#$('.chooise').css('display', 'none');#}
+    {#            // Hide the confirmation and cancel buttons#}
+    {#            $('.confirm-btn, .cancel-btn,.chooise,.check-box').hide();#}
+    {#        });#}
+            {# $('#confirm-btn').click(function () {#}
+            {#    // Get the selected usernames from the checkboxes#}
+            {#    var selectedUsernames = [];#}
+            {#    var i = 0#}
+            {#    $('input[name="selected_users"]:checked').each(function () {#}
+            {#        var userid = $(this).attr('data-username'); // Get the username from the data-username attribute#}
+                    {#selectedUsernames.push(userid);#}
+            {#        selectedUsernames[i] = userid;#}
+            {#        i++#}
+            {#    });#}
+            {##}
+            {#    // Log the selected usernames to check if the data is correct#}
+            {#    console.log('Selected usernames:', selectedUsernames);#}
+            {##}
+            {#    // Send the selected usernames to the backend using Ajax#}
+            {#    $.ajax({#}
+            {#        type: 'POST',#}
+            {#        url: '{% url 'users:test' %}',  // Replace with the actual backend URL to handle the request#}
+            {#        data: { userid: selectedUsernames },#}
+            {#        success: function (response) {#}
+            {#            // Log the response to check if the request is successful#}
+            {#            console.log('Ajax response:', response);#}
+            {##}
+            {#            // Redirect to the abc page on successful response#}
+                        {#window.location.href = '{% url 'users:user_add' %}';  // Replace with the actual URL of the abc page#}
+            {#        },#}
+            {#        error: function (xhr, textStatus, errorThrown) {#}
+            {#            // Handle the error if the request fails#}
+            {#            console.error(errorThrown);#}
+            {#        }#}
+            {#    });#}
+            {#} ); #}
+    {#  $('#confirm-btn').click(function () {#}
+    {#        // Get the selected usernames from the checkboxes#}
+    {#        var selectedUsernames = [];#}
+    {#        var i = 0;#}
+    {##}
+    {#        $('input[name="selected_users"]:checked').each(function () {#}
+    {#            var userid = $(this).attr('data-username'); // Get the username from the data-username attribute#}
+    {#            selectedUsernames[i] = userid;#}
+    {#            i++;#}
+    {#        });#}
+    {##}
+    {#        // Log the selected usernames to check if the data is correct#}
+    {#        console.log('Selected usernames:', selectedUsernames);#}
+    {##}
+    {#        // Set the selectedUsernames as a hidden input value in the form#}
+    {#        $('#userForm').append('<input type="hidden" name="userid" value="' + selectedUsernames.join(',') + '">');#}
+    {##}
+    {#        // Submit the form#}
+    {#        $('#userForm').submit();#}
+    {#    });#}
+    {#    });#}
+    {#</script>#}
